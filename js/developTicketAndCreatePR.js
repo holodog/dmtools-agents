@@ -640,6 +640,19 @@ function escHtml(str) {
 }
 
 /**
+ * Remove the SM idempotency label (customParams.removeLabel) so a ticket reset
+ * to Ready For Development can be re-triggered — SM skipIfLabel would otherwise
+ * keep it locked forever.
+ */
+function removeSmLabel(ticketKey, params) {
+    const customParams = params.jobParams && params.jobParams.customParams;
+    const removeLabel = customParams && customParams.removeLabel;
+    if (removeLabel) {
+        try { jira_remove_label({ key: ticketKey, label: removeLabel }); } catch (e) {}
+    }
+}
+
+/**
  * Main action function - orchestrates the entire workflow
  *
  * @param {Object} params - Parameters from Teammate job
@@ -755,6 +768,7 @@ function action(params) {
                 if (wipLabel) {
                     try { jira_remove_label({ key: ticketKey, label: wipLabel }); } catch (e) {}
                 }
+                removeSmLabel(ticketKey, params);
                 return { success: true, path: 'interrupted', ticketKey: ticketKey };
             } else {
                 postErrorCommentToJira(ticketKey, 'Git Operations', gitResult.error);
@@ -790,6 +804,7 @@ function action(params) {
             if (wipLabel2) {
                 try { jira_remove_label({ key: ticketKey, label: wipLabel2 }); } catch (e) {}
             }
+            removeSmLabel(ticketKey, params);
             return { success: true, path: 'interrupted', ticketKey: ticketKey };
         }
         console.log('Using outputs/response.md as PR body (' + responseContent.length + ' characters)');
