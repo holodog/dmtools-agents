@@ -2,6 +2,7 @@
   "name": "JSRunner",
   "params": {
     "jsPath": "agents/js/smHealthMonitor.js",
+    "postJSAction": "agents/js/smHealthMonitor.js",
     "jobParams": {
       "ticketContextDepth": 0
     }
