@@ -20,6 +20,7 @@
       "./agents/scripts/run-agent.sh"
     ],
     "outputType": "none",
+    "requireCliOutputFile": false,
     "ticketContextDepth": 1,
     "attachResponseAsFile": false,
     "cleanupInputFolder": false,

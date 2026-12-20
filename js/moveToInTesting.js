@@ -40,7 +40,13 @@ function propagateRepoLabels(storyKey) {
         // issueFunction in linkedIssuesOf(). Without ScriptRunner installed that
         // query throws, the catch below swallows it, and labels silently never
         // propagate (downstream CI checks then search the wrong repo).
-        var linkedTCsRaw = jira_jql('project = MAJESENS AND issuetype = "Test Case" AND issue in linkedIssues("' + storyKey + '") AND labels = ai_generated');
+        // jira_search_by_jql returns a plain array of issues (not jira_jql, which
+        // the sandbox did not expose — ReferenceError). Same pattern as
+        // checkStoryTestsPassed.js.
+        var linkedTCsRaw = jira_search_by_jql({
+            jql: 'project = MAJESENS AND issuetype = "Test Case" AND issue in linkedIssues("' + storyKey + '") AND labels = ai_generated',
+            maxResults: 100
+        }) || [];
         var linkedTCs = (typeof linkedTCsRaw === 'string') ? JSON.parse(linkedTCsRaw) : linkedTCsRaw;
         var issues = linkedTCs.issues || linkedTCs || [];
 
